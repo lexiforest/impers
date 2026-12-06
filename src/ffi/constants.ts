@@ -1,6 +1,6 @@
 /**
  * libcurl constants
- * Based on curl-impersonate 2.3.1 (curl 8.23.0) headers.
+ * Based on curl-impersonate 2.4.0 (curl 8.23.0) headers.
  */
 
 // Option type bases
@@ -454,6 +454,7 @@ export const CurlOpt = {
   HTTP3_SSL_PERMUTE_EXTENSIONS: 0 + 1039,
   TLS_TRUST_ANCHORS: 10000 + 1040,
   QUIC_INITIAL_PACKET_NUMBER: 0 + 1041,
+  TLS_GREASE_SIGALGS: 0 + 1042,
 } as const;
 
 export type CurlOpt = (typeof CurlOpt)[keyof typeof CurlOpt];
@@ -947,6 +948,8 @@ export const CurlImpersonateOpt = {
   CURLOPT_TLS_TRUST_ANCHORS: CURLOPTTYPE_STRINGPOINT + 1040,
   /** Initial QUIC packet number (long, -1 for randomization or 0..INT32_MAX) */
   CURLOPT_QUIC_INITIAL_PACKET_NUMBER: CURLOPTTYPE_LONG + 1041,
+  /** Send a GREASE signature algorithm in the TLS ClientHello (TCP only). */
+  CURLOPT_TLS_GREASE_SIGALGS: CURLOPTTYPE_LONG + 1042,
 } as const;
 
 export type CurlImpersonateOpt = (typeof CurlImpersonateOpt)[keyof typeof CurlImpersonateOpt];

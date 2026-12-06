@@ -28,6 +28,8 @@ export class Fingerprint {
   tls_delegated_credentials: string[] = [];
   tls_record_size_limit: number | null = null;
   tls_grease: boolean = false;
+  /** Send a GREASE signature algorithm over TCP (curl-impersonate 2.4.0+). */
+  tls_grease_sigalgs: boolean | null = null;
   tls_use_new_alps_codepoint: boolean = false;
   tls_signed_cert_timestamps: boolean = false;
   tls_ech: string | null = null;
@@ -119,6 +121,7 @@ export const NATIVE_IMPERSONATE_TARGETS: NativeFingerprintTarget[] = [
   { browser: "Chrome", version: "151", os: "macOS", os_version: "26.0", target_name: "chrome151_macos", h3_fingerprints: true },
   { browser: "Chrome", version: "152", os: "Windows", os_version: "10", target_name: "chrome152", h3_fingerprints: true },
   { browser: "Chrome", version: "152", os: "macOS", os_version: "26.0", target_name: "chrome152_macos", h3_fingerprints: true },
+  { browser: "Chrome", version: "154", os: "macOS", os_version: "26.0", target_name: "chrome154", h3_fingerprints: true },
   { browser: "Chrome", version: "99", os: "Android", os_version: "12", target_name: "chrome99_android", h3_fingerprints: false },
   { browser: "Chrome", version: "131", os: "Android", os_version: "14", target_name: "chrome131_android", h3_fingerprints: false },
   { browser: "Edge", version: "99", os: "Windows", os_version: "10", target_name: "edge99", h3_fingerprints: false },
@@ -147,7 +150,7 @@ export const NATIVE_IMPERSONATE_TARGETS: NativeFingerprintTarget[] = [
 ];
 
 const NATIVE_TARGET_ALIASES: Record<string, string> = {
-  chrome: "chrome152",
+  chrome: "chrome154",
   edge: "edge101",
   safari: "safari270",
   safari_ios: "safari270_ios",

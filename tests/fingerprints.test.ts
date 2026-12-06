@@ -38,6 +38,7 @@ describe("Fingerprint", () => {
     expect(fingerprint.tls_version).toBe("1.2");
     expect(fingerprint.tls_key_shares_limit).toBe(2);
     expect(fingerprint.tls_trust_anchors).toBeNull();
+    expect(fingerprint.tls_grease_sigalgs).toBeNull();
     expect(fingerprint.http3_headers).toEqual({});
     expect(fingerprint.ws_tls_cert_compression).toBeNull();
   });
@@ -74,6 +75,7 @@ describe("Fingerprint", () => {
           http3_header_order: "User-Agent",
           http3_tls_supported_groups: ["X25519", "P-256"],
           quic_initial_packet_number: -1,
+          tls_grease_sigalgs: true,
           ws_headers: { "User-Agent": "ws-agent" },
           ws_header_order: "User-Agent",
           ws_disable_session_ticket: true,
@@ -90,6 +92,7 @@ describe("Fingerprint", () => {
     expect(fingerprint.http3_headers).toEqual({ "User-Agent": "h3-agent" });
     expect(fingerprint.http3_tls_supported_groups).toEqual(["X25519", "P-256"]);
     expect(fingerprint.quic_initial_packet_number).toBe(-1);
+    expect(fingerprint.tls_grease_sigalgs).toBe(true);
     expect(fingerprint.ws_headers).toEqual({ "User-Agent": "ws-agent" });
     expect(fingerprint.ws_disable_session_ticket).toBe(true);
     expect(fingerprint.ws_tls_cert_compression).toEqual([]);
@@ -106,6 +109,7 @@ describe("Fingerprint", () => {
 
     expect(rows).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: "chrome150", h3_fingerprints: true }),
+      expect.objectContaining({ name: "chrome154", os: "macOS", h3_fingerprints: true }),
       expect.objectContaining({ name: "firefox147", h3_fingerprints: true }),
       ...["chrome151", "chrome151_macos", "chrome152", "chrome152_macos", "safari270", "safari270_ios"]
         .map((name) => expect.objectContaining({ name, h3_fingerprints: true })),
@@ -113,12 +117,20 @@ describe("Fingerprint", () => {
         .map((name) => expect.objectContaining({ name, os: "Windows", h3_fingerprints: false })),
       expect.objectContaining({ name: "tor145" }),
     ]));
-    expect(resolveNativeImpersonateTarget("chrome")).toBe("chrome152");
+    expect(resolveNativeImpersonateTarget("chrome")).toBe("chrome154");
     expect(resolveNativeImpersonateTarget("firefox")).toBe("firefox155");
     expect(resolveNativeImpersonateTarget("safari")).toBe("safari270");
     expect(resolveNativeImpersonateTarget("safari_ios")).toBe("safari270_ios");
     expect(resolveNativeImpersonateTarget("safari18_4_ios")).toBe("safari184_ios");
     expect(resolveNativeImpersonateTarget("custom")).toBeNull();
+  });
+
+  it.each([true, false])("applies the GREASE signature algorithm toggle: %s", (enabled) => {
+    const curl = new FakeCurl();
+    applyFingerprintOptions(curl as unknown as Curl, new Fingerprint({
+      tls_grease_sigalgs: enabled,
+    }));
+    expect(curl.options.get(CurlOpt.TLS_GREASE_SIGALGS)).toBe(Number(enabled));
   });
 
   it("applies TLS, HTTP/2, HTTP/3, and WebSocket fields", () => {
@@ -169,6 +181,7 @@ describe("Fingerprint", () => {
     applyFingerprintOptions(curl as unknown as Curl, new Fingerprint(), false);
 
     expect(curl.options.has(CurlOpt.TLS_TRUST_ANCHORS)).toBe(false);
+    expect(curl.options.has(CurlOpt.TLS_GREASE_SIGALGS)).toBe(false);
     expect(curl.options.has(CurlOpt.QUIC_INITIAL_PACKET_NUMBER)).toBe(false);
   });
 

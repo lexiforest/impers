@@ -45,3 +45,9 @@ For custom fingerprints, `http3_headers` sets the complete HTTP/3 custom header
 list, replacing the regular merged headers on HTTP/3 requests. To override
 individual headers of a native browser profile, use the request `headers`
 option instead.
+
+Set `tls_grease_sigalgs: true` on an editable `Fingerprint` to send a GREASE
+signature algorithm in the TLS ClientHello over TCP (HTTP/1.1 and HTTP/2).
+The default `null` leaves the native setting unchanged; `false` disables it.
+Setting it requires curl-impersonate 2.4.0 or later. For
+low-level requests, use `curl.setOpt(CurlOpt.TLS_GREASE_SIGALGS, 1)`.

@@ -374,6 +374,9 @@ export function applyFingerprintOptions(
   curl.setOpt(CurlOpt.SSL_ENABLE_ALPS, Number(fingerprint.tls_alps));
   curl.setOpt(CurlOpt.SSL_ENABLE_TICKET, Number(fingerprint.tls_session_ticket));
   curl.setOpt(CurlOpt.TLS_GREASE, Number(fingerprint.tls_grease));
+  if (fingerprint.tls_grease_sigalgs !== null) {
+    curl.setOpt(CurlOpt.TLS_GREASE_SIGALGS, Number(fingerprint.tls_grease_sigalgs));
+  }
   if (fingerprint.tls_use_new_alps_codepoint) {
     curl.setOpt(CurlOpt.SSL_ENABLE_ALPS, 1);
     curl.setOpt(CurlOpt.TLS_USE_NEW_ALPS_CODEPOINT, 1);

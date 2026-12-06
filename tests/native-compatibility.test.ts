@@ -1,12 +1,25 @@
 import { once } from "node:events";
 import { WebSocketServer } from "ws";
 import { Curl } from "../src/core/easy.js";
-import { CurlCode, CurlInfo, CurlOpt, CurlWsOpt } from "../src/ffi/constants.js";
+import { CurlCode, CurlImpersonateOpt, CurlInfo, CurlOpt, CurlWsOpt } from "../src/ffi/constants.js";
 import { curl_easy_getinfo_slist, curl_slist_free_all, koffi } from "../src/ffi/libcurl.js";
 import { NATIVE_IMPERSONATE_TARGETS } from "../src/fingerprints.js";
 import { AsyncWebSocket, WebSocketMessageType } from "../src/websocket/websocket.js";
 
-describe("curl-impersonate 2.3.2 compatibility", () => {
+describe("curl-impersonate 2.4.0 compatibility", () => {
+  it("accepts GREASE signature algorithm toggles as native longs", () => {
+    const curl = new Curl();
+    try {
+      for (const option of [CurlOpt.TLS_GREASE_SIGALGS, CurlImpersonateOpt.CURLOPT_TLS_GREASE_SIGALGS]) {
+        for (const enabled of [1, 0]) {
+          expect(() => curl.setOpt(option, enabled)).not.toThrow();
+        }
+      }
+    } finally {
+      curl.cleanup();
+    }
+  });
+
   it("reads native string, long, and list output parameters", () => {
     const curl = new Curl();
     try {
