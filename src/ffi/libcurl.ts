@@ -82,15 +82,22 @@ const curl_easy_duphandle = lib.func("void * curl_easy_duphandle(void *)");
 const curl_easy_reset = lib.func("void curl_easy_reset(void *)");
 const curl_easy_strerror = lib.func("const char * curl_easy_strerror(int)");
 
-// curl_easy_setopt is variadic - we need wrapper functions
-const curl_easy_setopt_variadic = lib.func("int curl_easy_setopt(void *, int, ...)");
+// curl_easy_setopt is variadic - we need wrapper functions.
+// koffi leaks native memory when one variadic declaration is called with changing
+// argument types (https://github.com/Koromix/koffi/issues/283), so every argument
+// type gets its own declaration and each declaration always sees the same types.
+const declareEasySetopt = () => lib.func("int curl_easy_setopt(void *, int, ...)");
+const curl_easy_setopt_with_long = declareEasySetopt();
+const curl_easy_setopt_with_str = declareEasySetopt();
+const curl_easy_setopt_with_ptr = declareEasySetopt();
+const curl_easy_setopt_with_int64 = declareEasySetopt();
 
 function curl_easy_setopt_long(
   handle: CurlHandle,
   option: number,
   value: number
 ): number {
-  return curl_easy_setopt_variadic(handle, option, "long", value) as number;
+  return curl_easy_setopt_with_long(handle, option, "long", value) as number;
 }
 
 function curl_easy_setopt_string(
@@ -98,7 +105,7 @@ function curl_easy_setopt_string(
   option: number,
   value: string
 ): number {
-  return curl_easy_setopt_variadic(handle, option, "str", value) as number;
+  return curl_easy_setopt_with_str(handle, option, "str", value) as number;
 }
 
 function curl_easy_setopt_ptr(
@@ -106,7 +113,7 @@ function curl_easy_setopt_ptr(
   option: number,
   value: unknown
 ): number {
-  return curl_easy_setopt_variadic(handle, option, "void *", value) as number;
+  return curl_easy_setopt_with_ptr(handle, option, "void *", value) as number;
 }
 
 function curl_easy_setopt_int64(
@@ -114,7 +121,7 @@ function curl_easy_setopt_int64(
   option: number,
   value: bigint
 ): number {
-  return curl_easy_setopt_variadic(handle, option, "int64", value) as number;
+  return curl_easy_setopt_with_int64(handle, option, "int64", value) as number;
 }
 
 function curl_easy_setopt_blob(
@@ -125,18 +132,28 @@ function curl_easy_setopt_blob(
 ): number {
   // Create a curl_blob struct inline
   const blob = { data, len: data.length, flags };
-  return curl_easy_setopt_variadic(handle, option, "void *", blob) as number;
+  return curl_easy_setopt_with_ptr(handle, option, "void *", blob) as number;
 }
 
-// curl_easy_getinfo is also variadic
-const curl_easy_getinfo_variadic = lib.func("int curl_easy_getinfo(void *, int, ...)");
+// curl_easy_getinfo is also variadic: one declaration per output type (see above),
+// and the output types are created once.
+const declareEasyGetinfo = () => lib.func("int curl_easy_getinfo(void *, int, ...)");
+const curl_easy_getinfo_with_long = declareEasyGetinfo();
+const curl_easy_getinfo_with_double = declareEasyGetinfo();
+const curl_easy_getinfo_with_str = declareEasyGetinfo();
+const curl_easy_getinfo_with_ptr = declareEasyGetinfo();
+const curl_easy_getinfo_with_int64 = declareEasyGetinfo();
+const curl_easy_getinfo_with_int = declareEasyGetinfo();
+const LONG_OUT = koffi.out("long *");
+const STR_OUT = koffi.out("char **");
+const PTR_OUT = koffi.out("void **");
 
 function curl_easy_getinfo_long(
   handle: CurlHandle,
   info: number
 ): { code: number; value: number } {
   const out = [0];
-  const code = curl_easy_getinfo_variadic(handle, info, koffi.out("long *"), out) as number;
+  const code = curl_easy_getinfo_with_long(handle, info, LONG_OUT, out) as number;
   return { code, value: out[0] };
 }
 
@@ -145,7 +162,7 @@ function curl_easy_getinfo_double(
   info: number
 ): { code: number; value: number } {
   const out = new Float64Array(1);
-  const code = curl_easy_getinfo_variadic(handle, info, "double *", out) as number;
+  const code = curl_easy_getinfo_with_double(handle, info, "double *", out) as number;
   return { code, value: out[0] };
 }
 
@@ -154,7 +171,7 @@ function curl_easy_getinfo_string(
   info: number
 ): { code: number; value: string | null } {
   const out = [null] as [string | null];
-  const code = curl_easy_getinfo_variadic(handle, info, koffi.out("char **"), out) as number;
+  const code = curl_easy_getinfo_with_str(handle, info, STR_OUT, out) as number;
   return { code, value: out[0] };
 }
 
@@ -163,7 +180,7 @@ function curl_easy_getinfo_slist(
   info: number
 ): { code: number; value: CurlSList | null } {
   const out = [null] as [CurlSList | null];
-  const code = curl_easy_getinfo_variadic(handle, info, koffi.out("void **"), out) as number;
+  const code = curl_easy_getinfo_with_ptr(handle, info, PTR_OUT, out) as number;
   return { code, value: out[0] };
 }
 
@@ -172,7 +189,7 @@ function curl_easy_getinfo_off_t(
   info: number
 ): { code: number; value: bigint } {
   const out = new BigInt64Array(1);
-  const code = curl_easy_getinfo_variadic(handle, info, "int64 *", out) as number;
+  const code = curl_easy_getinfo_with_int64(handle, info, "int64 *", out) as number;
   return { code, value: out[0] };
 }
 
@@ -181,7 +198,7 @@ function curl_easy_getinfo_socket(
   info: number
 ): { code: number; value: number } {
   const out = new Int32Array(1);
-  const code = curl_easy_getinfo_variadic(handle, info, "int *", out) as number;
+  const code = curl_easy_getinfo_with_int(handle, info, "int *", out) as number;
   return { code, value: out[0] };
 }
 
@@ -190,7 +207,7 @@ function curl_easy_getinfo_ptr(
   info: number
 ): { code: number; value: unknown } {
   const out = [null] as [unknown];
-  const code = curl_easy_getinfo_variadic(handle, info, koffi.out("void **"), out) as number;
+  const code = curl_easy_getinfo_with_ptr(handle, info, PTR_OUT, out) as number;
   return { code, value: out[0] };
 }
 
@@ -353,15 +370,18 @@ function curl_multi_info_read(
   };
 }
 
-// curl_multi_setopt is variadic
-const curl_multi_setopt_variadic = lib.func("int curl_multi_setopt(void *, int, ...)");
+// curl_multi_setopt is variadic: one declaration per argument type (see above).
+const declareMultiSetopt = () => lib.func("int curl_multi_setopt(void *, int, ...)");
+const curl_multi_setopt_with_long = declareMultiSetopt();
+const curl_multi_setopt_with_ptr = declareMultiSetopt();
+const curl_multi_setopt_with_int64 = declareMultiSetopt();
 
 function curl_multi_setopt_long(
   multi: CurlMultiHandle,
   option: number,
   value: number
 ): number {
-  return curl_multi_setopt_variadic(multi, option, "long", value) as number;
+  return curl_multi_setopt_with_long(multi, option, "long", value) as number;
 }
 
 function curl_multi_setopt_ptr(
@@ -369,7 +389,7 @@ function curl_multi_setopt_ptr(
   option: number,
   value: unknown
 ): number {
-  return curl_multi_setopt_variadic(multi, option, "void *", value) as number;
+  return curl_multi_setopt_with_ptr(multi, option, "void *", value) as number;
 }
 
 function curl_multi_setopt_off_t(
@@ -377,7 +397,7 @@ function curl_multi_setopt_off_t(
   option: number,
   value: bigint
 ): number {
-  return curl_multi_setopt_variadic(multi, option, "int64", value) as number;
+  return curl_multi_setopt_with_int64(multi, option, "int64", value) as number;
 }
 
 // ============================================================================
