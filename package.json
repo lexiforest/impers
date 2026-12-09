@@ -1,6 +1,6 @@
 {
   "name": "impers",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Nodejs binding for libcurl, with impersonation support.",
   "type": "module",
   "main": "./dist/index.js",
@@ -39,7 +39,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "koffi": "^3.0.2"
+    "koffi": ">=3.0.2 <3.4.0 || ^3.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.1.0",
