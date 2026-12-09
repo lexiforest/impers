@@ -6,6 +6,7 @@ import { CurlCode } from "../ffi/constants.js";
  */
 export class RequestException extends Error {
   cause?: Error;
+  curlCode?: number;
 
   constructor(message: string, cause?: Error) {
     super(message);
@@ -311,48 +312,52 @@ export function raiseIfError(code: number): void {
  */
 export function mapCurlError(code: number, message?: string): RequestException {
   const msg = message || `libcurl error ${code}`;
+  const withCode = <T extends RequestException>(error: T): T => {
+    error.curlCode = code;
+    return error;
+  };
 
   switch (code) {
     case CurlCode.CURLE_COULDNT_RESOLVE_HOST:
-      return new DNSError(msg);
+      return withCode(new DNSError(msg));
 
     case CurlCode.CURLE_COULDNT_RESOLVE_PROXY:
-      return new ProxyError(`Failed to resolve proxy: ${msg}`);
+      return withCode(new ProxyError(`Failed to resolve proxy: ${msg}`));
 
     case CurlCode.CURLE_COULDNT_CONNECT:
-      return new ConnectionError(msg);
+      return withCode(new ConnectionError(msg));
 
     case CurlCode.CURLE_OPERATION_TIMEDOUT:
-      return new Timeout(msg);
+      return withCode(new Timeout(msg));
 
     case CurlCode.CURLE_SSL_CONNECT_ERROR:
-      return new SSLError(msg);
+      return withCode(new SSLError(msg));
 
     case CurlCode.CURLE_PEER_FAILED_VERIFICATION:
     case CurlCode.CURLE_SSL_CERTPROBLEM:
     case CurlCode.CURLE_SSL_CACERT_BADFILE:
-      return new CertificateVerifyError(msg);
+      return withCode(new CertificateVerifyError(msg));
 
     case CurlCode.CURLE_TOO_MANY_REDIRECTS:
-      return new TooManyRedirects(0);
+      return withCode(new TooManyRedirects(0));
 
     case CurlCode.CURLE_URL_MALFORMAT:
-      return new InvalidURL(msg);
+      return withCode(new InvalidURL(msg));
 
     case CurlCode.CURLE_PROXY:
-      return new ProxyError(msg);
+      return withCode(new ProxyError(msg));
 
     case CurlCode.CURLE_INTERFACE_FAILED:
-      return new InterfaceError(msg);
+      return withCode(new InterfaceError(msg));
 
     case CurlCode.CURLE_SEND_ERROR:
     case CurlCode.CURLE_RECV_ERROR:
-      return new ConnectionError(msg);
+      return withCode(new ConnectionError(msg));
 
     case CurlCode.CURLE_GOT_NOTHING:
-      return new ConnectionError("Server returned nothing (no headers, no data)");
+      return withCode(new ConnectionError("Server returned nothing (no headers, no data)"));
 
     default:
-      return new CurlError(code, msg);
+      return withCode(new CurlError(code, msg));
   }
 }
