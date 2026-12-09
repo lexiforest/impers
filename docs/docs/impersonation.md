@@ -5,16 +5,16 @@ sidebar_label: Impersonation
 
 # Supported Impersonate Browsers
 
-`impers` supports the browser presets in [curl-impersonate 2.4.0](https://github.com/lexiforest/curl-impersonate/tree/v2.4.0).
+`impers` supports the browser presets in [curl-impersonate 2.4.2](https://github.com/lexiforest/curl-impersonate/tree/v2.4.2).
 
 The current aliases are `chrome` → `chrome154` (macOS), `firefox` →
-`firefox155` (Windows), `safari` → `safari270` (macOS), and `safari_ios` →
+`firefox160` (Windows), `safari` → `safari270` (macOS), and `safari_ios` →
 `safari270_ios`. For Chrome on Windows, select `chrome152`
 explicitly. `safari_beta` and `safari_ios_beta` also select
 the Safari 27.0 targets.
 
 Chrome 145/146/150/151/152/154, their macOS variants, Firefox 147, and Safari 27.0
-include dedicated HTTP/3 fingerprints. Firefox 153/154/155 include TLS and HTTP/2
+include dedicated HTTP/3 fingerprints. Firefox 153/154/155/160 include TLS and HTTP/2
 fingerprints only. Set `httpVersion: "v3"` to allow HTTP/2 or HTTP/1.1 fallback,
 or `httpVersion: "v3only"` to require HTTP/3:
 

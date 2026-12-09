@@ -1,6 +1,6 @@
 /**
  * libcurl constants
- * Based on curl-impersonate 2.4.0 (curl 8.23.0) headers.
+ * Based on curl-impersonate 2.4.2 (curl 8.23.0) headers.
  */
 
 // Option type bases

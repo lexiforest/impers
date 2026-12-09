@@ -45,7 +45,7 @@ npm install impers
 
 **libcurl-impersonate**: For full fingerprinting support, you need [curl-impersonate](https://github.com/lexiforest/curl-impersonate) installed. Standard libcurl works but without impersonation features.
 
-If no local curl-impersonate library is found, `impers` downloads `v2.4.0`
+If no local curl-impersonate library is found, `impers` downloads `v2.4.2`
 (based on curl 8.23.0) at first launch. The download version is pinned and cached
 by version so fresh installations use the same native library release.
 
@@ -128,19 +128,19 @@ await session.close();
 | Chrome Android | chrome99_android, chrome131_android |
 | Safari | safari153, safari155, safari170, safari180, safari184, safari260, safari2601, safari270 |
 | Safari iOS | safari172_ios, safari180_ios, safari184_ios, safari260_ios, safari270_ios |
-| Firefox | firefox133, firefox135, firefox144, firefox147, firefox153, firefox154, firefox155 |
+| Firefox | firefox133, firefox135, firefox144, firefox147, firefox153, firefox154, firefox155, firefox160 |
 | Tor | tor145 |
 | Edge | edge99, edge101 |
 
 The aliases `chrome`, `firefox`, `safari`, and `safari_ios` select `chrome154`,
-`firefox155`, `safari270`, and `safari270_ios`. Chrome 151/152 and Firefox 153–155
+`firefox160`, `safari270`, and `safari270_ios`. Chrome 151/152 and Firefox 153–155/160
 use Windows profiles; Chrome 154 uses a macOS profile. The explicit `_macos`
 targets select macOS profiles for Chrome 151/152.
 
 Dedicated HTTP/3 fingerprints are available for Chrome 145, 146, 150, 151, and
 152 (including the macOS variants), Firefox 147, and Safari 27.0. Select
 `httpVersion: "v3"` to allow fallback, or `"v3only"` to require HTTP/3.
-Firefox 153–155 have TLS and HTTP/2 fingerprints only. Native profiles select
+Firefox 153–155/160 have TLS and HTTP/2 fingerprints only. Native profiles select
 their default headers for the negotiated protocol; request headers override
 those defaults.
 

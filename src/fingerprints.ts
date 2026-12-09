@@ -146,6 +146,7 @@ export const NATIVE_IMPERSONATE_TARGETS: NativeFingerprintTarget[] = [
   { browser: "Firefox", version: "153.0", os: "Windows", os_version: "10", target_name: "firefox153", h3_fingerprints: false },
   { browser: "Firefox", version: "154.0", os: "Windows", os_version: "10", target_name: "firefox154", h3_fingerprints: false },
   { browser: "Firefox", version: "155.0", os: "Windows", os_version: "10", target_name: "firefox155", h3_fingerprints: false },
+  { browser: "Firefox", version: "160.0", os: "Windows", os_version: "10", target_name: "firefox160", h3_fingerprints: false },
   { browser: "Tor", version: "14.5", os: "macOS", os_version: "Sonoma", target_name: "tor145", h3_fingerprints: false },
 ];
 
@@ -157,7 +158,7 @@ const NATIVE_TARGET_ALIASES: Record<string, string> = {
   safari_beta: "safari270",
   safari_ios_beta: "safari270_ios",
   chrome_android: "chrome131_android",
-  firefox: "firefox155",
+  firefox: "firefox160",
   tor: "tor145",
   safari15_3: "safari153",
   safari15_5: "safari155",

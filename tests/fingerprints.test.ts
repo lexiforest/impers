@@ -113,12 +113,12 @@ describe("Fingerprint", () => {
       expect.objectContaining({ name: "firefox147", h3_fingerprints: true }),
       ...["chrome151", "chrome151_macos", "chrome152", "chrome152_macos", "safari270", "safari270_ios"]
         .map((name) => expect.objectContaining({ name, h3_fingerprints: true })),
-      ...["firefox153", "firefox154", "firefox155"]
+      ...["firefox153", "firefox154", "firefox155", "firefox160"]
         .map((name) => expect.objectContaining({ name, os: "Windows", h3_fingerprints: false })),
       expect.objectContaining({ name: "tor145" }),
     ]));
     expect(resolveNativeImpersonateTarget("chrome")).toBe("chrome154");
-    expect(resolveNativeImpersonateTarget("firefox")).toBe("firefox155");
+    expect(resolveNativeImpersonateTarget("firefox")).toBe("firefox160");
     expect(resolveNativeImpersonateTarget("safari")).toBe("safari270");
     expect(resolveNativeImpersonateTarget("safari_ios")).toBe("safari270_ios");
     expect(resolveNativeImpersonateTarget("safari18_4_ios")).toBe("safari184_ios");
