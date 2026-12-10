@@ -273,6 +273,24 @@ try {
 }
 ```
 
+Certificate blob options such as `CAINFO_BLOB`, `SSLCERT_BLOB`, and `SSLKEY_BLOB`
+accept a PEM string, `Buffer`, or `Uint8Array`. Libcurl copies the data when the
+option is set. Pass `null` to clear a blob option; `undefined` leaves it unchanged.
+These options also work through a request's `curlOptions`:
+
+```typescript
+import { readFileSync } from "node:fs";
+import { get, CurlOpt } from "impers";
+
+const response = await get("https://example.com", {
+  curlOptions: {
+    [CurlOpt.CAINFO_BLOB]: readFileSync("ca.pem"),
+    [CurlOpt.SSLCERT_BLOB]: readFileSync("client.pem"),
+    [CurlOpt.SSLKEY_BLOB]: readFileSync("client-key.pem"),
+  },
+});
+```
+
 ## API Reference
 
 ### Standalone Functions

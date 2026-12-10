@@ -8,6 +8,7 @@ import {
   curl_easy_setopt_string,
   curl_easy_setopt_ptr,
   curl_easy_setopt_int64,
+  curl_easy_setopt_blob,
   curl_easy_getinfo_long,
   curl_easy_getinfo_double,
   curl_easy_getinfo_string,
@@ -43,6 +44,7 @@ const CURLINFO_LONG = 0x200000;
 const CURLINFO_DOUBLE = 0x300000;
 const CURLINFO_SLIST = 0x400000;
 const CURLINFO_OFF_T = 0x600000;
+const CURLOPTTYPE_BLOB = 40000;
 
 export interface CurlOptions {
   /** Use an existing handle instead of creating a new one */
@@ -106,9 +108,12 @@ export class Curl {
   /**
    * Set a curl option
    * Automatically selects the correct setopt variant based on value type
+   * Blob options accept strings, Buffers, or Uint8Arrays, copied by libcurl.
+   * Pass null to clear a blob option; undefined leaves it unchanged.
    */
   setOpt(option: number, value: unknown): void {
-    if (value === undefined || value === null) {
+    const isBlob = option >= CURLOPTTYPE_BLOB && option < CURLOPTTYPE_BLOB + 10000;
+    if (value === undefined || (value === null && !isBlob)) {
       return;
     }
 
@@ -118,7 +123,19 @@ export class Curl {
 
     let code: number;
 
-    if (typeof value === "string") {
+    if (isBlob) {
+      let data: Buffer | null;
+      if (value === null) {
+        data = null;
+      } else if (typeof value === "string") {
+        data = Buffer.from(value, "utf-8");
+      } else if (value instanceof Uint8Array) {
+        data = Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+      } else {
+        throw new TypeError("Blob options require a string, Buffer, Uint8Array, or null");
+      }
+      code = curl_easy_setopt_blob(this.handle, option, data);
+    } else if (typeof value === "string") {
       code = curl_easy_setopt_string(this.handle, option, value);
     } else if (typeof value === "number") {
       code = curl_easy_setopt_long(this.handle, option, value);

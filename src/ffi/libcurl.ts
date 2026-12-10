@@ -20,6 +20,14 @@ const curl_slist_ptr = koffi.pointer("void");
 const curl_mime_ptr = koffi.pointer("void");
 const curl_mimepart_ptr = koffi.pointer("void");
 
+const curl_blob = koffi.struct(`curl_blob_${koffiTypeSuffix}`, {
+  data: "void *",
+  len: "size_t",
+  flags: "unsigned int",
+});
+const curl_blob_ptr = koffi.pointer(curl_blob);
+const CURL_BLOB_COPY = 1;
+
 // Struct for curl_multi_info_read result
 // Note: On 64-bit systems, there is padding after msg to align easy_handle
 // The data union contains both void* and CURLcode - we use void* for correct alignment
@@ -91,6 +99,7 @@ const curl_easy_setopt_with_long = declareEasySetopt();
 const curl_easy_setopt_with_str = declareEasySetopt();
 const curl_easy_setopt_with_ptr = declareEasySetopt();
 const curl_easy_setopt_with_int64 = declareEasySetopt();
+const curl_easy_setopt_with_blob = declareEasySetopt();
 
 function curl_easy_setopt_long(
   handle: CurlHandle,
@@ -127,12 +136,12 @@ function curl_easy_setopt_int64(
 function curl_easy_setopt_blob(
   handle: CurlHandle,
   option: number,
-  data: Buffer,
-  flags: number
+  data: Buffer | null
 ): number {
-  // Create a curl_blob struct inline
-  const blob = { data, len: data.length, flags };
-  return curl_easy_setopt_with_ptr(handle, option, "void *", blob) as number;
+  // libcurl copies the bytes during setopt, so neither the struct nor its data
+  // needs to remain alive after this call. Keep this variadic type stable too.
+  const blob = data === null ? null : { data, len: data.length, flags: CURL_BLOB_COPY };
+  return curl_easy_setopt_with_blob(handle, option, curl_blob_ptr, blob) as number;
 }
 
 // curl_easy_getinfo is also variadic: one declaration per output type (see above),
